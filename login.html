@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Nova Stream Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <header>
+        <a href="index.html" class="logo">Nova Stream</a>
+        <nav>
+            <a href="index.html">Accueil</a>
+            <a href="films.html">Films</a>
+            <a href="series.html">Séries</a>
+        </nav>
+    </header>
+
+    <main class="login-main">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+                </div>
+                <h1>Connexion Admin</h1>
+                <p>Connecte-toi pour gérer le catalogue</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div id="loginError" class="msg-error hidden"></div>
+                <div class="form-group">
+                    <label for="username">Identifiant</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="username" name="username" placeholder="Ton identifiant" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <div class="input-wrap has-toggle">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="password" name="password" placeholder="Ton mot de passe" required autocomplete="current-password">
+                        <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Afficher le mot de passe">
+                            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="icon-eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <span class="btn-text">Se connecter</span>
+                    <span class="btn-loading hidden">
+                        <span class="spinner"></span>
+                        Connexion...
+                    </span>
+                </button>
+            </form>
+
+            <a href="index.html" class="login-back">← Retour à l'accueil</a>
+        </div>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script>
+        if (isLoggedIn()) {
+            window.location.href = 'admin.html';
+        }
+
+        const form = document.getElementById('loginForm');
+        const errorEl = document.getElementById('loginError');
+        const loginBtn = document.getElementById('loginBtn');
+        const togglePwd = document.getElementById('togglePwd');
+        const passwordInput = document.getElementById('password');
+
+        togglePwd.addEventListener('click', () => {
+            const type = passwordInput.type;
+            passwordInput.type = type === 'password' ? 'text' : 'password';
+            togglePwd.querySelector('.icon-eye').classList.toggle('hidden', type !== 'password');
+            togglePwd.querySelector('.icon-eye-off').classList.toggle('hidden', type === 'password');
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            errorEl.classList.add('hidden');
+            loginBtn.classList.add('loading');
+            loginBtn.querySelector('.btn-text').classList.add('hidden');
+            loginBtn.querySelector('.btn-loading').classList.remove('hidden');
+
+            const username = document.getElementById('username').value.trim();
+            const password = passwordInput.value;
+
+            setTimeout(() => {
+                if (login(username, password)) {
+                    loginBtn.querySelector('.btn-loading').textContent = 'Redirection...';
+                    window.location.href = 'admin.html';
+                } else {
+                    errorEl.textContent = 'Identifiant ou mot de passe incorrect.';
+                    errorEl.classList.remove('hidden');
+                    form.classList.add('shake');
+                    setTimeout(() => form.classList.remove('shake'), 500);
+                    loginBtn.classList.remove('loading');
+                    loginBtn.querySelector('.btn-text').classList.remove('hidden');
+                    loginBtn.querySelector('.btn-loading').innerHTML = '<span class="spinner"></span>Connexion...';
+                    loginBtn.querySelector('.btn-loading').classList.add('hidden');
+                }
+            }, 600);
+        });
+    </script>
+</body>
+</html>
